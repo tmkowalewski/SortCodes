@@ -1,0 +1,187 @@
+# CALib experiment configuration: 70Ge NRF experiment (clover array)
+#
+# Paths are relative to the directory the sorting program is run from.
+
+[experiment]
+name      = "70Ge_Kowalewski"
+target    = "70Ge"
+tree_name = "clover" # mvme trees only (optional, the first TTree is used if omitted); CALib run files use "raw"
+
+# Listfiles (*.mvmelst.zip) given as inputs are converted to CALib run files (*.CALib.tree.root) before sorting
+[conversion]
+tree_dir         = "data/trees" # output directory (override with --tree-dir); empty = next to the listfile
+timestamp_window = 2            # ticks; module sub-events closer than this form one trigger
+# keep_empty_events = false     # also store triggers in which no module has data
+
+[calibration]
+#gain_match_file = "data/gain_correction/70Ge_default.cags"  # "# <module>" sections of: channel offset gain
+energy_dir      = "data/energy_calibration"
+energy_pattern  = "{detector}E{segment}.cal_params.txt"      # {detector} {segment} {module} {channel}
+crosstalk_file  = "data/crosstalk_correction/70Ge_xtk.caxt"  # "# <detector>" or legacy "# Detector N" sections
+
+# ---------------------------------------------------------------------------------------------------------
+# DAQ modules. `name` must match the branch prefix in the tree ("<name>.<filter>").
+# Known types: mdpp16scp, mdpp32scp, mdpp16qdc, mdpp32qdc. Any field can be overridden, e.g.
+#   channels = 16, filters = ["amplitude", ...], energy_filter = "amplitude",
+#   time_filter = "channel_time", ns_per_time_bin = 0.098
+# ---------------------------------------------------------------------------------------------------------
+
+[[module]]
+name = "clover_cross"
+type = "mdpp16scp"
+
+[[module]]
+name = "clover_back"
+type = "mdpp16scp"
+
+[[module]]
+name = "pos_sig"
+type = "mdpp16scp"
+
+[[module]]
+name = "cebr_all"
+type = "mdpp16qdc"
+
+# ---------------------------------------------------------------------------------------------------------
+# Detectors. `channels` are listed in segment order (crystal 1, 2, ...). Use integers together with
+# `module`, or "module:channel" strings for detectors spanning modules.
+# Optional: position = [theta, phi] (deg), addback_threshold (keV), addback_window (ns),
+#           calibration_files = [...] (one per channel, overrides energy_dir/energy_pattern)
+# ---------------------------------------------------------------------------------------------------------
+
+# --- Clovers on clover_cross ---
+[[detector]]
+name     = "C1"
+type     = "clover"
+module   = "clover_cross"
+channels = [0, 1, 2, 3]
+position = [90.0, 0.0]
+
+[[detector]]
+name     = "C3"
+type     = "clover"
+module   = "clover_cross"
+channels = [4, 5, 6, 7]
+position = [90.0, 90.0]
+
+[[detector]]
+name     = "C5"
+type     = "clover"
+module   = "clover_cross"
+channels = [8, 9, 10, 11]
+position = [90.0, 180.0]
+
+[[detector]]
+name     = "C7"
+type     = "clover"
+module   = "clover_cross"
+channels = [12, 13, 14, 15]
+position = [90.0, 270.0]
+
+# --- Clovers on clover_back ---
+[[detector]]
+name     = "B1"
+type     = "clover"
+module   = "clover_back"
+channels = [0, 1, 2, 3]
+position = [135.0, 0.0]
+
+[[detector]]
+name     = "B2"
+type     = "clover"
+module   = "clover_back"
+channels = [4, 5, 6, 7]
+position = [125.26, 45.0]
+
+[[detector]]
+name     = "B3"
+type     = "clover"
+module   = "clover_back"
+channels = [8, 9, 10, 11]
+# position = [?, ?]  TODO
+
+[[detector]]
+name     = "B5"
+type     = "clover"
+module   = "clover_back"
+channels = [12, 13, 14, 15]
+# position = [?, ?]  TODO
+
+# --- CeBr3 scintillators on cebr_all (names/positions are placeholders) ---
+[[detector]]
+name = "CeBrB"
+type = "cebr"
+module = "cebr_all"
+channels = [0]
+
+[[detector]]
+name = "CeBrC"
+type = "cebr"
+module = "cebr_all"
+channels = [1]
+
+[[detector]]
+name = "CeBrD"
+type = "cebr"
+module = "cebr_all"
+channels = [2]
+
+[[detector]]
+name = "CeBrF"
+type = "cebr"
+module = "cebr_all"
+channels = [3]
+
+[[detector]]
+name = "CeBrG"
+type = "cebr"
+module = "cebr_all"
+channels = [4]
+
+[[detector]]
+name = "CeBrH"
+type = "cebr"
+module = "cebr_all"
+channels = [5]
+
+[[detector]]
+name = "CeBrK"
+type = "cebr"
+module = "cebr_all"
+channels = [6]
+
+[[detector]]
+name = "CeBrO"
+type = "cebr"
+module = "cebr_all"
+channels = [7]
+
+[[detector]]
+name = "CeBrBJ"
+type = "cebr"
+module = "cebr_all"
+channels = [8]
+
+[[detector]]
+name = "CeBrBK"
+type = "cebr"
+module = "cebr_all"
+channels = [9]
+
+[[detector]]
+name = "CeBrNL"
+type = "cebr"
+module = "cebr_all"
+channels = [10]
+
+[[detector]]
+name = "LaBr"
+type = "cebr"
+module = "cebr_all"
+channels = [11]
+
+[[detector]]
+name = "MPAD"
+type = "cebr"
+module = "cebr_all"
+channels = [12]
