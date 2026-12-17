@@ -76,8 +76,8 @@ not by bin number.
 
 ## Output file
 
-There is one directory per module (`clover_cross`, `clover_back`, `cebr_all`), each with the same
-five TH2D histograms:
+There is one directory per module (`clover_cross`, `clover_back`, `cebr_all`, `pos_sig`), each with
+the same five TH2D histograms:
 
 | Histogram | x-axis | y-axis |
 |---|---|---|
@@ -91,13 +91,16 @@ The y-axis bins are labelled `<index>: <name>`, using the names in the config:
 
 - Clover crystals: `4: C3E1` is channel 4, crystal 1 of C3. The crystal number is the position in
   the detector's `channels` list, matching the calibration file names (`C3E1.cal_params.txt`).
-- Single-channel detectors: `11: LaBr`.
+- Single-channel detectors: `11: LaBr`, `0: 0D`.
 - Clovers (in `sumE` and `addbackE`): `1: C3`. The clover position is its first channel / 4, so
   clovers on channels 0–3, 4–7, 8–11 and 12–15 are positions 0, 1, 2 and 3.
 - Bins with no detector keep just their number.
 
-The CeBr detectors are single crystals, so `cebr_all/sumE` and `cebr_all/addbackE` are always
-empty; their spectra are in `cebr_all/channelE`.
+The CeBr detectors and the coaxial 0D detector (`pos_sig` channel 0) are single crystals, so the
+`sumE` and `addbackE` histograms of `cebr_all` and `pos_sig` are always empty; their spectra are in
+`channelE`. The clover B4 (`pos_sig` channels 4–7) was a bad detector and is left out of the config.
+Neither 0D nor the CeBrs has an energy calibration file yet. For a channel without one, CALib uses the
+gain-matched ADC value as the "energy", so their `channelE` spectra are not in keV.
 
 The macros in [`../macros/CAAnalysisMacros.cpp`](../macros/CAAnalysisMacros.cpp) read this layout
 and look up detectors by these label names. For example:
@@ -112,14 +115,19 @@ DrawXtkComp("clover_cross", "C3", 1332.5);   // add-back vs. sum vs. crystals of
 
 - **Moving or renaming a detector:** edit `config/70Ge.toml`. The histograms and labels follow the
   config automatically.
-- **Adding a DAQ module:** add it to the config, and to `kModules` and `kTitles` in
-  `CALibSort.cpp` (and update `kNModules`) if it should get histograms. CALibSort stops with an
-  error if a detector sits on a module that is not in `kModules`. Modules without detectors (like
-  `pos_sig`) are fine.
+- **Adding or renaming a multi-channel detector (a clover):** check the crosstalk mapping first. The
+  crosstalk file uses old-style `# Detector N` sections, and CALib assigns section N to the N-th
+  multi-channel detector **sorted by name** (B1, B2, B3, B5, C1, C3, C5, C7). A new clover can
+  shift every matrix after it: adding B4, for example, would give it section 3 and move B5–C7 one
+  section along. CALibSort prints the mapping (`Detector 3 -> B5`) at startup; compare it before
+  and after the change.
+- **Adding a DAQ module:** add it to the config; CALibSort books a histogram set for every module
+  in the config automatically (sized to the module's channel count). Optionally give it a nicer
+  histogram title in `kTitles` in `CALibSort.cpp`; otherwise its config name is used.
 - **Changing binning:** the constants at the top of `CALibSort.cpp` (`kMaxEnergy`,
   `kEnergyPerBin`, `kMaxTime`, ...).
-- **Adding a histogram:** declare a handle, `Add<TH2D>(...)` it in `main()`, and fill it from a task
-  with `event->Fill(handle, x, y)`. If its y-axis is per channel or per clover, add its name to
-  `LabelYAxes()`.
+- **Adding a per-module histogram:** add a handle to `ModuleHistograms`, `Add<TH2D>(...)` it in
+  the booking loop in `main()`, and fill it from a task with `event->Fill(gHists[moduleID].handle, x, y)`.
+  If its y-axis is per channel or per clover, add its name to the matching list in `LabelYAxes()`.
 - **Writing a new sort program:** put a new `.cpp` in `src/`; `make` builds it as `bin/<name>`
   without any change to the Makefile.

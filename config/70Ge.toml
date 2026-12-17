@@ -107,6 +107,13 @@ module   = "clover_back"
 channels = [12, 13, 14, 15]
 # position = [?, ?]  TODO
 
+# --- Detectors on pos_sig (B4 on channels 4-7 was a bad detector and is left out) ---
+[[detector]]
+name     = "0D"
+type     = "coaxial" # single crystal: channel spectra only, like the CeBrs
+module   = "pos_sig"
+channels = [0]
+
 # --- CeBr3 scintillators on cebr_all (names/positions are placeholders) ---
 [[detector]]
 name = "CeBrB"
@@ -169,7 +176,7 @@ module = "cebr_all"
 channels = [9]
 
 [[detector]]
-name = "CeBrNL"
+name = "CeBrBL"
 type = "cebr"
 module = "cebr_all"
 channels = [10]
